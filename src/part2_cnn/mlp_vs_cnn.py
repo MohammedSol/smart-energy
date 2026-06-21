@@ -29,7 +29,7 @@ import torch.optim as optim
 # Import local
 # ---------------------------------------------------------------------------
 sys.path.insert(0, os.path.dirname(__file__))
-from data_vision_prep import get_vision_dataloaders
+from data_vision_real import get_vision_dataloaders
 
 
 # =============================================================================
@@ -56,17 +56,17 @@ class VisionMLP(nn.Module):
     """
 
     # Dimensions de l'image d'entree
-    _H, _W, _C = 224, 224, 3
-    _FLAT_DIM   = _C * _H * _W   # = 150 528
+    _H, _W, _C = 32, 32, 3
+    _FLAT_DIM   = _C * _H * _W   # = 3072
 
-    def __init__(self, num_classes: int = 3):
+    def __init__(self, num_classes: int = 10):
         """
         Args:
             num_classes (int): Nombre de classes de sortie (defaut : 3).
         """
         super(VisionMLP, self).__init__()
 
-        self.flatten = nn.Flatten()                          # (N,3,224,224) -> (N,150528)
+        self.flatten = nn.Flatten()                          # (N,3,32,32) -> (N,3072)
         self.fc1     = nn.Linear(self._FLAT_DIM, 256)       # 38.5M params ici
         self.relu    = nn.ReLU()
         self.fc2     = nn.Linear(256, num_classes)           # Logits de sortie
@@ -74,7 +74,7 @@ class VisionMLP(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
         Args:
-            x (Tensor): Images (N, 3, 224, 224).
+            x (Tensor): Images (N, 3, 32, 32).
         Returns:
             Tensor: Logits (N, num_classes).
         """
@@ -121,7 +121,7 @@ def train_and_evaluate_mlp(n_epochs: int = 3) -> dict:
     print(f"  Classes : {dataset.classes}")
 
     # --- Modele ---
-    model     = VisionMLP(num_classes=3).to(device)
+    model     = VisionMLP(num_classes=10).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=0.001)
 

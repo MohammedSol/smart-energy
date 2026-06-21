@@ -23,7 +23,7 @@ import torch.optim as optim
 # ---------------------------------------------------------------------------
 sys.path.insert(0, os.path.dirname(__file__))
 from cnn_model import LeNetSolar
-from data_vision_prep import get_vision_dataloaders
+from data_vision_real import get_vision_dataloaders
 
 
 # =============================================================================

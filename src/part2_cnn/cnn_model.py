@@ -49,10 +49,10 @@ class LeNetSolar(nn.Module):
     """
 
     # Dimension de la feature map apres les deux blocs conv+pool
-    # Input: 3x224x224 -> pool1: 16x112x112 -> pool2: 32x56x56
-    _FLAT_DIM = 32 * 56 * 56   # = 100 352
+    # Input: 3x32x32 -> pool1: 16x16x16 -> pool2: 32x8x8
+    _FLAT_DIM = 32 * 8 * 8   # = 2048
 
-    def __init__(self):
+    def __init__(self, num_classes=10):
         super(LeNetSolar, self).__init__()
 
         # -------------------------------------------------------------------
@@ -76,7 +76,7 @@ class LeNetSolar(nn.Module):
         # -------------------------------------------------------------------
         self.fc1 = nn.Linear(self._FLAT_DIM, 120)
         self.fc2 = nn.Linear(120, 84)
-        self.fc3 = nn.Linear(84, 3)       # 3 classes de sortie (logits)
+        self.fc3 = nn.Linear(84, num_classes)       # num_classes classes de sortie (logits)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -119,15 +119,15 @@ if __name__ == "__main__":
     print(f"\n  Parametres totaux : "
           f"{sum(p.numel() for p in model.parameters() if p.requires_grad):,}")
 
-    # Batch fictif : 2 images RGB 224x224
-    dummy = torch.randn(2, 3, 224, 224)
+    # Batch fictif : 2 images RGB 32x32
+    dummy = torch.randn(2, 3, 32, 32)
     output = model(dummy)
 
     print(f"\n  Entree  : {list(dummy.shape)}")
     print(f"  Sortie  : {list(output.shape)}")
 
-    assert output.shape == (2, 3), \
-        f"Shape inattendu : {output.shape} (attendu : [2, 3])"
+    assert output.shape == (2, 10), \
+        f"Shape inattendu : {output.shape} (attendu : [2, 10])"
 
-    print("\n  Shape de sortie [2, 3] : OK")
+    print("\n  Shape de sortie [2, 10] : OK")
     print("=" * 60)

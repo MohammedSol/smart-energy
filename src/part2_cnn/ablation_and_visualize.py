@@ -27,7 +27,7 @@ import matplotlib.gridspec as gridspec
 # Imports locaux
 # ---------------------------------------------------------------------------
 sys.path.insert(0, os.path.dirname(__file__))
-from data_vision_prep import get_vision_dataloaders
+from data_vision_real import get_vision_dataloaders
 
 # ---------------------------------------------------------------------------
 # Chemins de sauvegarde
@@ -63,13 +63,13 @@ class LeNetAblation(nn.Module):
                  padding_val: int  = 2,
                  stride_val:  int  = 1,
                  use_1x1:     bool = False,
-                 num_classes:  int  = 3):
+                 num_classes:  int  = 10):
         """
         Args:
             padding_val (int)  : Zero-padding de conv1 (defaut : 2).
             stride_val  (int)  : Stride de conv1 (defaut : 1).
             use_1x1     (bool) : Active la conv 1x1 apres pool2 (defaut : False).
-            num_classes (int)  : Nombre de classes de sortie (defaut : 3).
+            num_classes (int)  : Nombre de classes de sortie (defaut : 10).
         """
         super(LeNetAblation, self).__init__()
 
@@ -292,7 +292,7 @@ def visualize_feature_maps() -> None:
     # --- Chargement d'un batch de test ---
     _, _, test_loader, _ = get_vision_dataloaders(batch_size=8)
     images, labels = next(iter(test_loader))
-    img = images[0:1].to(device)   # Premiere image : (1, 3, 224, 224)
+    img = images[0:1].to(device)   # Premiere image : (1, 3, 32, 32)
 
     print(f"  Image source : shape = {list(img.shape)}")
 
@@ -302,7 +302,7 @@ def visualize_feature_maps() -> None:
 
     with torch.no_grad():
         # Forward partiel : uniquement conv1 + ReLU
-        feature_maps = F.relu(model.conv1(img))    # (1, 16, 224, 224)
+        feature_maps = F.relu(model.conv1(img))    # (1, 16, 32, 32)
 
     feature_maps = feature_maps.detach()           # Detachement du graphe
     print(f"  Feature maps conv1 : shape = {list(feature_maps.shape)}")
@@ -319,7 +319,7 @@ def visualize_feature_maps() -> None:
 
     for i in range(n_maps):
         ax  = fig.add_subplot(gs[i // 2, i % 2])
-        fmap = feature_maps[0, i].cpu().numpy()   # (224, 224)
+        fmap = feature_maps[0, i].cpu().numpy()   # (32, 32)
 
         im = ax.imshow(fmap, cmap=cmaps[i], aspect="auto")
         ax.set_title(titles[i], color="white", fontsize=11, fontweight="bold")
